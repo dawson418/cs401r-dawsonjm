@@ -1,0 +1,72 @@
+{
+  "metrics": [
+    {
+      "id": "dbca429d06e7fc1ff624605c315db8df",
+      "metric_name": "ValueDrift(column=days_since_last_purchase,method=psi,threshold=0.2)",
+      "config": {
+        "type": "evidently:metric_v2:ValueDrift",
+        "column": "days_since_last_purchase",
+        "method": "psi",
+        "threshold": 0.2
+      },
+      "value": 0.029057749491419028
+    },
+    {
+      "id": "9aa5542f23f6b6f5ae65b5989aceace5",
+      "metric_name": "ValueDrift(column=purchase_frequency_180d,method=psi,threshold=0.2)",
+      "config": {
+        "type": "evidently:metric_v2:ValueDrift",
+        "column": "purchase_frequency_180d",
+        "method": "psi",
+        "threshold": 0.2
+      },
+      "value": 0.012798185386155212
+    },
+    {
+      "id": "f60c6f59de3e84ef7bcb53ee82db2dda",
+      "metric_name": "ValueDrift(column=purchase_frequency_30d,method=psi,threshold=0.2)",
+      "config": {
+        "type": "evidently:metric_v2:ValueDrift",
+        "column": "purchase_frequency_30d",
+        "method": "psi",
+        "threshold": 0.2
+      },
+      "value": 0.0036865534520406948
+    },
+    {
+      "id": "a668bae71af9f047f3c2b5ffd75cba37",
+      "metric_name": "ValueDrift(column=avg_order_value,method=ks,threshold=0.05)",
+      "config": {
+        "type": "evidently:metric_v2:ValueDrift",
+        "column": "avg_order_value",
+        "method": "ks",
+        "threshold": 0.05
+      },
+      "value": 0.408906399133287
+    },
+    {
+      "id": "b03f7d69e703864bd5380921e839d94f",
+      "metric_name": "ValueDrift(column=total_lifetime_value,method=ks,threshold=0.05)",
+      "config": {
+        "type": "evidently:metric_v2:ValueDrift",
+        "column": "total_lifetime_value",
+        "method": "ks",
+        "threshold": 0.05
+      },
+      "value": 0.5525155894663881
+    },
+    {
+      "id": "8a8b69ee77cd8773c291cf3f6f78d5f0",
+      "metric_name": "DriftedColumnsCount(drift_share=0.3)",
+      "config": {
+        "type": "evidently:metric_v2:DriftedColumnsCount",
+        "drift_share": 0.3
+      },
+      "value": {
+        "count": 0.0,
+        "share": 0.0
+      }
+    }
+  ],
+  "tests": []
+}

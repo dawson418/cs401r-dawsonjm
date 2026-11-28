@@ -73,6 +73,7 @@ resource "aws_glue_job" "transform" {
     "--database_name" = aws_glue_catalog_database.this.name
     "--table_name"    = var.table_name
     "--output_path"   = "s3://${var.bucket_name}/${var.processed_prefix}"
+    "--enable-metrics" = ""
   }
 }
 
@@ -105,5 +106,6 @@ resource "aws_glue_job" "feature_engineer" {
     "--output_path"        = "s3://${var.bucket_name}/${var.features_prefix}"
     "--feature_group_name" = var.feature_group_name
     "--region"             = var.region
+    "--enable-metrics"     = ""
   }
 }

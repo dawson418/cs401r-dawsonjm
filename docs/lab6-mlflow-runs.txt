@@ -1,0 +1,10 @@
+                             run_id    status                    start_time
+0  2b4759b098144568b66b05d1b8479526  FINISHED 2026-11-28 03:38:09.087+00:00
+                                             0
+metrics.psi_purchase_frequency_180d   0.012798
+metrics.psi_purchase_frequency_30d    0.003687
+metrics.ks_total_lifetime_value       0.552516
+metrics.underpowered_window           0.000000
+metrics.ks_avg_order_value            0.408906
+metrics.psi_days_since_last_purchase  0.029058
+metrics.violation_count               0.000000

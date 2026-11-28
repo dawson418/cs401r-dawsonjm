@@ -53,6 +53,16 @@ resource "aws_iam_policy" "ml_engineer" {
         Resource = "arn:aws:s3:::${var.bucket_name}/datacapture/*"
       },
       {
+        # Lab 6: endpoint CPU/memory metrics are published as the execution role
+        Sid      = "EndpointInstanceMetrics"
+        Effect   = "Allow"
+        Action   = ["cloudwatch:PutMetricData"]
+        Resource = "*"
+        Condition = {
+          StringEquals = { "cloudwatch:namespace" = "/aws/sagemaker/Endpoints" }
+        }
+      },
+      {
         Effect = "Allow"
         Action = [
           "s3:GetObject",
@@ -154,8 +164,20 @@ resource "aws_iam_policy" "data_engineer" {
         Resource = [
           "arn:aws:s3:::${var.bucket_name}/raw/*",
           "arn:aws:s3:::${var.bucket_name}/processed/*",
-          "arn:aws:s3:::${var.bucket_name}/features/*"
+          "arn:aws:s3:::${var.bucket_name}/processed_$folder$",
+          "arn:aws:s3:::${var.bucket_name}/features/*",
+          "arn:aws:s3:::${var.bucket_name}/features_$folder$"
         ]
+      },
+      {
+        # Lab 6: Glue job metrics (--enable-metrics) are published as the job role
+        Sid      = "GlueJobMetrics"
+        Effect   = "Allow"
+        Action   = ["cloudwatch:PutMetricData"]
+        Resource = "*"
+        Condition = {
+          StringEquals = { "cloudwatch:namespace" = "Glue" }
+        }
       },
       {
         # Feature Store offline store writes objects with an ACL
@@ -277,4 +299,83 @@ resource "aws_iam_policy" "model_monitor" {
 resource "aws_iam_role_policy_attachment" "model_monitor" {
   role       = aws_iam_role.model_monitor.name
   policy_arn = aws_iam_policy.model_monitor.arn
+}
+
+# ── ModelMonitorExecution (Lab 6) ────────────────────────────────────────────
+# The identity the Evidently processing job runs as. Writes reports under
+# monitoring/ only, reads capture and baseline, pulls the container image.
+resource "aws_iam_role" "model_monitor_execution" {
+  name = "${var.project}-${var.environment}-ModelMonitorExecution"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "sagemaker.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+
+  tags = {
+    Name = "${var.project}-${var.environment}-ModelMonitorExecution"
+  }
+}
+
+resource "aws_iam_policy" "model_monitor_execution" {
+  name        = "${var.project}-${var.environment}-ModelMonitorExecutionPolicy"
+  description = "Evidently drift job: pull the sklearn image, read datacapture and monitoring, write monitoring reports"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "ECRPullProcessingImage"
+        Effect = "Allow"
+        Action = [
+          "ecr:GetAuthorizationToken",
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:BatchGetImage"
+        ]
+        Resource = "*"
+      },
+      {
+        Sid      = "S3BucketList"
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
+        Resource = "arn:aws:s3:::${var.bucket_name}"
+      },
+      {
+        Sid    = "ReadCaptureBaselineAndCode"
+        Effect = "Allow"
+        Action = ["s3:GetObject"]
+        Resource = [
+          "arn:aws:s3:::${var.bucket_name}/datacapture/*",
+          "arn:aws:s3:::${var.bucket_name}/monitoring/*"
+        ]
+      },
+      {
+        Sid      = "WriteMonitoringReports"
+        Effect   = "Allow"
+        Action   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+        Resource = "arn:aws:s3:::${var.bucket_name}/monitoring/*"
+      },
+      {
+        Sid    = "CloudWatchLogs"
+        Effect = "Allow"
+        Action = [
+          "logs:CreateLogGroup",
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+          "logs:DescribeLogStreams"
+        ]
+        Resource = "arn:aws:logs:*:*:log-group:/aws/sagemaker/*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "model_monitor_execution" {
+  role       = aws_iam_role.model_monitor_execution.name
+  policy_arn = aws_iam_policy.model_monitor_execution.arn
 }
