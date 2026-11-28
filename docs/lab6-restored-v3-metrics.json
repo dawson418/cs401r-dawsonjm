@@ -1,0 +1,13 @@
+{
+  "_RESTORED_FILE": true,
+  "_note": "Reconstructed after the Lab 2 teardown deleted the original v3 evaluation_metrics.json. Values are the approval figures recorded in docs/lab5-deployment-plan.md (section 2, item 1). This is NOT the original pipeline output. Fields not recorded at approval are omitted.",
+  "model_package": "northstar-churn-models/3",
+  "commit_sha": "11334c58",
+  "auc_roc": 0.7714,
+  "precision_top10": 0.7067,
+  "recall_top10": 0.3212,
+  "auc_lift_ci_low": 0.0193,
+  "auc_lift_ci_high": 0.0562,
+  "lift_ci_low": 0.0193,
+  "lift_ci_high": 0.0562
+}

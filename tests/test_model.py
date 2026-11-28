@@ -175,9 +175,15 @@ def champion_from_registry(sm=None, s3=None, group="northstar-churn-models"):
     region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
     sm = sm or boto3.client("sagemaker", region_name=region)
     s3 = s3 or boto3.client("s3", region_name=region)
+    # The champion is the newest Approved package that is NOT the candidate being
+    # gated. Without this, once a candidate is approved it is its own champion and
+    # the comparison is trivially equal. Set CANDIDATE_PACKAGE_ARN to the package
+    # under test; leave it unset and the newest Approved package is used.
+    candidate = os.environ.get("CANDIDATE_PACKAGE_ARN", "")
     resp = sm.list_model_packages(ModelPackageGroupName=group, ModelApprovalStatus="Approved",
-                                  SortBy="CreationTime", SortOrder="Descending", MaxResults=1)
-    summaries = resp.get("ModelPackageSummaryList", [])
+                                  SortBy="CreationTime", SortOrder="Descending", MaxResults=10)
+    summaries = [s for s in resp.get("ModelPackageSummaryList", [])
+                 if not candidate or s["ModelPackageArn"] != candidate]
     if not summaries:
         return None
     arn = summaries[0]["ModelPackageArn"]
@@ -522,7 +528,8 @@ def test_champion_lookup_asks_for_approved_only_and_handles_empty():
     sm = _FakeSM()
     assert champion_from_registry(sm=sm, s3=_FakeS3()) is None
     assert sm.kwargs["ModelApprovalStatus"] == "Approved"
-    assert sm.kwargs["SortOrder"] == "Descending" and sm.kwargs["MaxResults"] == 1
+    # 10, not 1: the lookup skips the candidate, so it must see more than the newest package.
+    assert sm.kwargs["SortOrder"] == "Descending" and sm.kwargs["MaxResults"] == 10
 
 
 def test_champion_lookup_reads_auc_from_metrics_file():
