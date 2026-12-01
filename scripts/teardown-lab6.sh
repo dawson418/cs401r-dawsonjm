@@ -27,7 +27,16 @@ P="${PROJECT}-${ENVIRONMENT}"
 ENDPOINT="${ENDPOINT_NAME:-northstar-churn-prod}"
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text 2>/dev/null)
 BUCKET="${P}-data-${ACCOUNT_ID}"
-OUT="docs/lab6-teardown-output.txt"
+# The first run writes docs/lab6-teardown-output.txt, the Lab 6 evidence. Later runs
+# (for example the Lab 7 re-check) write a timestamped file instead, so they never
+# overwrite the Lab 6 record. Set TEARDOWN_OUT to choose the path yourself.
+if [ -n "${TEARDOWN_OUT:-}" ]; then
+  OUT="${TEARDOWN_OUT}"
+elif [ -e docs/lab6-teardown-output.txt ]; then
+  OUT="docs/teardown-rerun-$(date -u +%Y%m%dT%H%M%SZ).txt"
+else
+  OUT="docs/lab6-teardown-output.txt"
+fi
 
 mkdir -p docs
 exec > >(tee "${OUT}") 2>&1
