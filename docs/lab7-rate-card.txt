@@ -38,3 +38,10 @@ Pulled: 2026-12-01 (UTC). Region filter: regionCode=us-east-1. The pricing endpo
 6) CloudWatch alarms, standard resolution (CW:AlarmMonitorUsage): $0.10 per alarm metric month - US East (Northern Virginia)
 
 Cross-check on usage: Cost Explorer, month of 2026-11-01 to 2026-12-01, --metrics UsageQuantity, grouped by USAGE_TYPE. Dollars are built from the rate card above, not from the invoice.
+
+Bedrock (Claude models), checked 2026-12-01
+- Price List API, service AmazonBedrock, regionCode us-east-1: returns only input-token prices for Claude 2.0, 2.1, Instant, 3 Haiku, 3 Sonnet (legacy). No output prices and no Claude 4.x or 5.x rows. Not usable for current models.
+- aws.amazon.com/bedrock/pricing: per-model Claude table did not render (JavaScript table). Only legacy examples are visible. Not usable for the exact row.
+- platform.claude.com/docs/en/about-claude/pricing (Anthropic's pricing doc, first-party API): Claude Sonnet 4.6 $3 / $15 per MTok; Sonnet 4.5 $3 / $15; Haiku 4.5 $1 / $5; Sonnet 5 $2 / $10; Sonnet 5.5 $2 / $10. Same doc: "Regional endpoints include a 10 percent premium over global endpoints" for Claude 4.5 models and later on Bedrock, and directs official Bedrock pricing to the Amazon Bedrock pricing page.
+- Used in the cost model: Sonnet 4.6 regional = $3 x 1.10 = $3.30 input and $15 x 1.10 = $16.50 output per million tokens. Confirm the exact us-east-1 regional row on the Bedrock pricing page before a budget decision.
+- AWS batch inference is stated on the Bedrock pricing page as 50% lower than on-demand. Not used here because offers are generated per request.

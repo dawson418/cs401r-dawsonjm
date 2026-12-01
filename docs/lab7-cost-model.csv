@@ -8,8 +8,8 @@ feature_store_writes_daily,"Data pipeline, storage and transfer",6.3e+07,WRU/mo,
 feature_store_online_reads,"Data pipeline, storage and transfer",6.3e+07,RRU/mo,2.5e-07,15.75,case + handout rate (1 read per prediction),1 RRU per read; churn only
 s3_storage,"Data pipeline, storage and transfer",3.8,GB-mo,0.023,0.09,S3 standard $0.023/GB-mo (handout),"Raw + processed + features scaled from 10k sample, 24-month retention"
 nat_gateway,"Data pipeline, storage and transfer",730,hr,0.045,32.85,"handout rate, not verified via API",One NAT gateway always on
-bedrock_track_b_offer_generation,Third-party APIs and services (Bedrock),910000,offers/mo (top 10% weekly),3e-06,9555.00,"assumed $3 in / $15 out per 1M tokens (sources conflict, see scorecard)","2,000 input + 300 output tokens per offer (assumed)"
-bedrock_track_c_service_agent,Third-party APIs and services (Bedrock),260400,"automated conversations/mo (62% of 14,000/day)",3e-06,4296.60,assumed $3 in / $15 out per 1M tokens,"3,000 input + 500 output tokens per conversation (assumed)"
+bedrock_track_b_offer_generation,Third-party APIs and services (Bedrock),910000,offers/mo (top 10% weekly),3.3e-06,10510.50,Claude Sonnet 4.6 first-party $3/$15 per 1M tokens (platform.claude.com pricing doc) + 10% Bedrock regional-endpoint premium stated in the same doc = $3.30/$16.50,"2,000 input + 300 output tokens per offer (assumed)"
+bedrock_track_c_service_agent,Third-party APIs and services (Bedrock),260400,"automated conversations/mo (62% of 14,000/day)",3.3e-06,4726.26,Claude Sonnet 4.6 first-party $3/$15 per 1M tokens + 10% regional premium = $3.30/$16.50,"3,000 input + 500 output tokens per conversation (assumed)"
 ml_platform_ops_labor,Human labor (estimate at $80/hr),40,hr/mo,80,3200.00,estimate,"Retraining, drift review, on-call (assumed)"
 offers_analytics_labor,Human labor (estimate at $80/hr),20,hr/mo,80,1600.00,estimate,"Campaign measurement, holdout reporting (assumed)"
 agent_qa_review_labor,Human labor (estimate at $80/hr),20,hr/mo,80,1600.00,estimate,Transcript sampling for the automated service agent (assumed)

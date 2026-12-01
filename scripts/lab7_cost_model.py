@@ -29,10 +29,10 @@ row("s3_storage","Data pipeline, storage and transfer",s3_gb,"GB-mo",0.023,s3_gb
 row("nat_gateway","Data pipeline, storage and transfer",730,"hr",0.045,730*0.045,"handout rate, not verified via API","One NAT gateway always on")
 offers_mo = 0.10*customers*(52/12)
 tb_in=offers_mo*2000; tb_out=offers_mo*300
-row("bedrock_track_b_offer_generation","Third-party APIs and services (Bedrock)",offers_mo,"offers/mo (top 10% weekly)",3/1e6,tb_in*3/1e6+tb_out*15/1e6,"assumed $3 in / $15 out per 1M tokens (sources conflict, see scorecard)","2,000 input + 300 output tokens per offer (assumed)")
+row("bedrock_track_b_offer_generation","Third-party APIs and services (Bedrock)",offers_mo,"offers/mo (top 10% weekly)",3.30/1e6,tb_in*3.30/1e6+tb_out*16.50/1e6,"Claude Sonnet 4.6 first-party $3/$15 per 1M tokens (platform.claude.com pricing doc) + 10% Bedrock regional-endpoint premium stated in the same doc = $3.30/$16.50","2,000 input + 300 output tokens per offer (assumed)")
 conv_mo = 14000*0.62*30
 tc_in=conv_mo*3000; tc_out=conv_mo*500
-row("bedrock_track_c_service_agent","Third-party APIs and services (Bedrock)",conv_mo,"automated conversations/mo (62% of 14,000/day)",3/1e6,tc_in*3/1e6+tc_out*15/1e6,"assumed $3 in / $15 out per 1M tokens","3,000 input + 500 output tokens per conversation (assumed)")
+row("bedrock_track_c_service_agent","Third-party APIs and services (Bedrock)",conv_mo,"automated conversations/mo (62% of 14,000/day)",3.30/1e6,tc_in*3.30/1e6+tc_out*16.50/1e6,"Claude Sonnet 4.6 first-party $3/$15 per 1M tokens + 10% regional premium = $3.30/$16.50","3,000 input + 500 output tokens per conversation (assumed)")
 row("ml_platform_ops_labor","Human labor (estimate at $80/hr)",40,"hr/mo",80,40*80,"estimate","Retraining, drift review, on-call (assumed)")
 row("offers_analytics_labor","Human labor (estimate at $80/hr)",20,"hr/mo",80,20*80,"estimate","Campaign measurement, holdout reporting (assumed)")
 row("agent_qa_review_labor","Human labor (estimate at $80/hr)",20,"hr/mo",80,20*80,"estimate","Transcript sampling for the automated service agent (assumed)")

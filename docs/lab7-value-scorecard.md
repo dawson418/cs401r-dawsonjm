@@ -5,7 +5,7 @@ Measured figures come from this account's Lab 2–6 runs and from Cost Explorer 
 Key assumptions and where they are used:
 - **Scale factor 211.2.** Derived from the case's transaction volume (34.48M orders a year) divided by the transactions in our 10,000-customer sample (163,255). Assumes the sample covers 12 months.
 - **Recall 0.3212** is our v5 measurement, not the reference 0.3106. The lab says to use our own numbers.
-- **Bedrock prices of $3 input and $15 output per million tokens** are assumed. The AWS sources I found conflict and I could not confirm the us-east-1 row.
+- **Bedrock prices:** Claude Sonnet 4.6 at $3.30 input and $16.50 output per million tokens. This is the first-party $3/$15 rate from Anthropic's pricing doc plus the 10% regional-endpoint premium that the same doc states for Bedrock. The official Bedrock price table did not render in the browser, so the exact Bedrock row is still unconfirmed. See Section 2c.
 
 ---
 
@@ -25,7 +25,7 @@ Two systems: **churn prediction** (deployed in Labs 2–6) and **offer generatio
 | User Experience | U1. Offer acceptance rate | Customers who accept an offer ÷ customers contacted | David Park (VP Marketing) | Weekly | Below 10% for two weeks: review offer design (vendor benchmark 17%) |
 | User Experience | U2. Opt-out and complaint rate | Customers who opt out or complain ÷ customers contacted | Priya Nair (VP Customer Experience) | Weekly | Above 0.5%: pause the campaign |
 | Business Outcome | B1. Annual churn rate | Customers lost in the last 12 months ÷ active customers (baseline 18%, target 14%) | Maya Chen (CDO) | Monthly, rolling 12 months | Not on track by month 6 (see Section 3): redesign |
-| Business Outcome | B2. Retained customer value | Incremental retained customers × $340 lifetime value, measured against a holdout (Section 4) | Robert Hess (CFO) | Monthly | Below platform cost of about $20.9K/month: redesign or decommission |
+| Business Outcome | B2. Retained customer value | Incremental retained customers × $340 lifetime value, measured against a holdout (Section 4) | Robert Hess (CFO) | Monthly | Below platform cost of about $22.3K/month: redesign or decommission |
 
 **Causal links**
 
@@ -94,19 +94,19 @@ Scoring is daily at 2.1M customers, as the handout specifies. (The case says wee
 
 ### 2c. Total platform cost (7 points)
 
-Monthly, all three AI systems, from `docs/lab7-cost-model.csv` (17 rows, sum $20,926.75).
+Monthly, all three AI systems, from `docs/lab7-cost-model.csv` (17 rows, sum $22,311.91).
 
 | Category | Monthly cost | Stated assumption |
 |---|---|---|
 | Compute (training) | $0.00 | One churn retrain per 90 days on spot ml.m5.large, about $0.0005 a month |
 | Compute (inference) | $81.76 | Churn endpoint, 2 × ml.t2.medium. Track B and C hosting not priced (see below) |
 | Data pipeline, storage and transfer | $591.09 | Glue daily run at 211× scale, Feature Store writes and reads, S3 at 3.8 GB, one NAT gateway |
-| Third-party APIs and services (Bedrock) | $13,851.60 | Track B: 909,000 offers a month (top 10%, weekly), 2,000 in + 300 out tokens. Track C: 260,400 conversations a month (62% of 14,000 contacts a day), 3,000 in + 500 out. Prices assumed at $3 / $15 per million tokens |
+| Third-party APIs and services (Bedrock) | $15,236.76 | Track B: 909,000 offers a month (top 10%, weekly), 2,000 in + 300 out tokens. Track C: 260,400 conversations a month (62% of 14,000 contacts a day), 3,000 in + 500 out. Sonnet 4.6 at $3.30 / $16.50 per million tokens (Bedrock regional: first-party $3/$15 plus the 10% premium stated in Anthropic's pricing doc) |
 | Human labor, $80/hr | $6,400.00 | 40 hr ML platform operations, 20 hr offers analytics, 20 hr agent QA review (estimates) |
 | Platform and tooling | $2.30 | 8 alarms at $0.10, 5 custom metrics at $0.30, MLflow App at $0 (serverless) |
-| **Total** | **$20,926.75** | |
+| **Total** | **$22,311.91** | |
 
-**Against the $85,000/month budget:** the platform uses 24.6% of it. That is a finding, not an error. The budget is not the constraint. Bedrock tokens (66% of the total) and human labor (31%) dominate, and the infrastructure lines are small. Decisions about how many offers to send and how much staff time to spend matter far more than the churn endpoint's hourly rate.
+**Against the $85,000/month budget:** the platform uses 26.2% of it. That is a finding, not an error. The budget is not the constraint. Bedrock tokens (68% of the total) and human labor (29%) dominate, and the infrastructure lines are small. Decisions about how many offers to send and how much staff time to spend matter far more than the churn endpoint's hourly rate.
 
 **Not priced:** a vector store for Track B's retrieval, and hosting for Track C's agent. Both would add to the total. I did not price them, because I could not verify a rate from the sources I checked.
 
@@ -118,7 +118,7 @@ Monthly, all three AI systems, from `docs/lab7-cost-model.csv` (17 rows, sum $20
 
 **After:** the measured p50 latency (8,269 µs) × 2.1M customers = 4.82 hours per weekly run, serial upper bound. × $0.115/hr = $0.555 per run, × 4.33 runs a month = $2.40. Batch reads the offline store, so online reads go to zero.
 
-**Saving:** $81.76 + $15.75 − $2.40 = **$95.11 a month**. That is 25% of the churn model's cost ($385.17 → $290.06) and 0.45% of the platform total ($20,926.75 → $20,831.64).
+**Saving:** $81.76 + $15.75 − $2.40 = **$95.11 a month**. That is 25% of the churn model's cost ($385.17 → $290.06) and 0.43% of the platform total ($22,311.91 → $22,216.80).
 
 **Tradeoff checked against the Lab 6 SLOs:**
 - **Availability SLO (99.5%):** no longer measured per request. It becomes "the weekly job completes before Monday 06:00 ET", measured by the job-state event. The 99.5% target does not survive as written.
@@ -155,7 +155,7 @@ Monthly, all three AI systems, from `docs/lab7-cost-model.csv` (17 rows, sum $20
 
 **What would close the gap:** a larger contact list (for example, the top 20%) would reach more of the people about to leave. That needs its own measurement before we can predict the result. Better offers would raise the win-back rate, but no measurement of that exists yet. The 14% target needs both changes, or a different goal.
 
-**What is still good news.** Even at 17%, the program keeps about 20,600 customers a year, worth roughly $7M a year at the $340 value. The platform costs about $251K a year. The gross value is well above cost. The catch is that these customers would partly have stayed anyway, so the real figure depends on the attribution test below.
+**What is still good news.** Even at 17%, the program keeps about 20,600 customers a year, worth roughly $7M a year at the $340 value. The platform costs about $268K a year. The gross value is well above cost. The catch is that these customers would partly have stayed anyway, so the real figure depends on the attribution test below.
 
 ### Attribution
 
@@ -171,14 +171,14 @@ Monthly, all three AI systems, from `docs/lab7-cost-model.csv` (17 rows, sum $20
 
 | System | Recommendation | Rationale |
 |---|---|---|
-| Churn Prediction | **Redesign** | The 14% target is not reachable with a top-10% list. Keep the model, change the reach and offer design, and measure both before expanding spend. The platform costs about $21K a month, 25% of budget. |
+| Churn Prediction | **Redesign** | The 14% target is not reachable with a top-10% list. Keep the model, change the reach and offer design, and measure both before expanding spend. The platform costs about $22K a month, 26% of budget. |
 | Offer generation (Track B) | **Hold** | Not deployed. Its redemption and faithfulness are unmeasured, and its Bedrock costs are the largest line in the platform. Deploy only after the holdout shows personalization beats the generic offer. |
 
 ### Open Questions
 
 1. **Real-time or weekly scoring?** The handout asks for daily, the case for weekly. Weekly cuts the endpoint to about $2 a month. Confirm the requirement with the offers team.
 2. **What share of lost customers does a top-20% list reach?** That number decides whether the 14% target is reachable. It needs a recall measurement at that cutoff.
-3. **Bedrock token prices and token counts.** The total is sensitive to both. Confirm the us-east-1 rate and measure real token counts in a pilot.
+3. **Bedrock token counts and exact Bedrock rate.** The rate is confirmed from Anthropic's doc with a stated 10% regional premium, but the official Bedrock row did not render. The total is sensitive to token counts, so measure real counts in a pilot.
 4. **Retention offer effectiveness.** The 17% figure is a vendor benchmark. A randomized holdout in the first campaign replaces it with NorthStar's own number.
 
 ---
@@ -198,7 +198,7 @@ Monthly, all three AI systems, from `docs/lab7-cost-model.csv` (17 rows, sum $20
 | 9. Time to observe outcome | 90 days, the label window. Reconciled with field 8: monthly reports show early return (purchase in the next 30 days) as a leading indicator, and the 90-day value is the decision number |
 | 10. Confidence level | Low. No holdout has run. The 17% acceptance is a vendor benchmark |
 | 11. Known confounders | Self-selection (customers who accept may stay anyway); seasonality (holiday promotions); the generic discount already retains some customers; tier mix (the model is weak on Gold and Platinum) |
-| 12. Financial conversion | Value = (incremental retained customers × $340) − (discount cost per offer × offers sent) − platform cost (about $20.9K a month). Only the incremental part counts |
+| 12. Financial conversion | Value = (incremental retained customers × $340) − (discount cost per offer × offers sent) − platform cost (about $22.3K a month). Only the incremental part counts |
 | 13. Metric owner and review cadence | David Park (VP Marketing) owns the metric. Reviewed monthly with Robert Hess (CFO), and quarterly with Maya Chen (CDO) |
 
 ---
